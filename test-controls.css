@@ -181,7 +181,7 @@ header:has(.simulation-note){display:block}.simulation-note{margin:4px 0 0;font-
 .sheet.apps-sheet #appList button[data-app="테마"]::before{content:'⚙'}
 .theme-sample{margin-block:1em}.theme-sample select{margin:.4em}
 .sample-media,.sample-volume{padding:.55em 1em}.sample-media{background:var(--sample-media);position:relative}
-.sample-media i{position:absolute;inset:0 40% auto 0;height:3px}.sample-volume{background:var(--sample-volume);border-radius:.8em .8em 0 0}
+.sample-media i{position:absolute;inset:0 40% auto 0;height:4px}.sample-volume{background:var(--sample-volume);border-radius:.8em .8em 0 0}
 
 .project-links{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:12px}
 .project-links a,.project-links summary,.project-links button{display:block;background:#233039;border:1px solid #41515b;border-radius:8px;padding:8px 12px;color:#edf3f5;text-decoration:none;font:inherit;cursor:pointer}
