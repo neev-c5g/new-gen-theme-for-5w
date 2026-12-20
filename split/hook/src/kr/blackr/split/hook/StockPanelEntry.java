@@ -785,6 +785,7 @@ public final class StockPanelEntry extends ModEntry {
         }
         if("com.mnsoft.navi".equals(app.packageName)){
             NaviVoiceFocus.install(m,app);
+            StockNoticeRelay.install(m,app);   // no kind here: its notices are only written down
             return;
         }
         if(VoiceSkin.PACKAGE.equals(app.packageName)){
@@ -797,7 +798,10 @@ public final class StockPanelEntry extends ModEntry {
             try{if(phoneUiProbe==null)phoneUiProbe=new StockPhoneUiProbe(app.context,app.context.getClassLoader());if(m.enabled())phoneUiProbe.start();}catch(Exception ignored){}catch(LinkageError ignored){}
             return;
         }
-        if (!"com.mobis.splitscreen.right".equals(app.packageName)) return;
+        if (!"com.mobis.splitscreen.right".equals(app.packageName)) {
+            StockNoticeRelay.install(m,app);   // every other stock app: unlisted notices are written to the mod log
+            return;
+        }
         mod = m; context = app.context;
         VoiceSplitGate.install(m);
         OpenGripShift.install(m);

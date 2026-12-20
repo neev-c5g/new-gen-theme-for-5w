@@ -72,11 +72,36 @@ final class StockNoticeRelay {
         }catch(Exception | LinkageError ignored){}
     }
 
+    private static final java.util.HashSet<String> SEEN=new java.util.HashSet<String>();
+    /** One line of an unlisted stock notice: "stock notice seen: <package> tag=<tag> id=<id> | <title> | <text>". */
+    static String seenLine(String packageName,Object tag,Object id,CharSequence title,CharSequence text,CharSequence ticker){
+        StringBuilder b=new StringBuilder("stock notice seen: ").append(packageName).append(" tag=").append(tag).append(" id=").append(id);
+        for(CharSequence part:new CharSequence[]{title,text,ticker}){
+            String v=part==null?"":part.toString().replace('\n',' ').replace('\r',' ').trim();
+            if(v.length()>160)v=v.substring(0,160);
+            b.append(" | ").append(v);
+        }
+        return b.toString();
+    }
+    /** Writes each different unlisted notice once per process (300 at most) to the mod log, which HMG-API keeps on the car. */
+    private static void seen(ModContext mod,String packageName,Object tag,Object id,Notification n){
+        try{
+            CharSequence title=null,text=null;
+            Bundle extras=n.extras;
+            if(extras!=null){title=extras.getCharSequence("android.title");text=extras.getCharSequence("android.text");}
+            String line=seenLine(packageName,tag,id,title,text,n.tickerText);
+            synchronized(SEEN){if(SEEN.size()>=300 || !SEEN.add(line))return;}
+            mod.log(line);
+        }catch(RuntimeException | LinkageError ignored){}
+    }
+
     /** Hook entry from StockPanelEntry.appLoaded. Never throws. */
     static synchronized void install(final ModContext mod,final LoadedApp app){
         if(installed || mod==null || app==null || app.context==null)return;
         final StockNoticeKind kind=StockNoticeKind.forPackage(app.packageName);
-        if(kind==null)return;
+        // No kind for this app: its posts are only written down (seen()), so the full list of stock
+        // notices can be read from the car's HMG-API log instead of guessed from the apps' strings.
+        if(kind==null && (app.packageName==null || app.packageName.startsWith("kr.blackr.") || app.packageName.startsWith("dev.neev.")))return;
         try{
             final java.util.EnumMap<StockNoticeKind,StockNoticeRelay> relays=new java.util.EnumMap<StockNoticeKind,StockNoticeRelay>(StockNoticeKind.class);
             ScheduledExecutorService shared=Executors.newScheduledThreadPool(2);SecureRandom random=new SecureRandom();
@@ -92,7 +117,7 @@ final class StockNoticeRelay {
                         // Built-in cam tag/id not seen in a car log yet (2026-12-16): record every DVRS post.
                         if("com.daudio.app.dvrs".equals(app.packageName))android.util.Log.i("CustomSplitNotice","dvrs post tag="+p.args[0]+" id="+p.args[1]);
                         StockNoticeRelay relay=relays.get(StockNoticeKind.match(app.packageName,p.args[0],p.args[1]));
-                        if(relay==null)return;
+                        if(relay==null){seen(mod,app.packageName,p.args[0],p.args[1],(Notification)p.args[2]);return;}
                         if(relay.onPost((NotificationManager)p.thisObject,(Integer)p.args[1],(Notification)p.args[2]))p.setResult(null);
                     }catch(RuntimeException | LinkageError ignored){}
                 }

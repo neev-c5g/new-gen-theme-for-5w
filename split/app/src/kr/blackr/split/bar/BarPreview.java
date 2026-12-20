@@ -107,7 +107,7 @@ public final class BarPreview extends View {
         drawMedia(c, routeWidth);
     }
 
-    // BottomMediaView: 85 px artwork, CarPlay mark, title and artist, 4 px progress line on top (stock ccNC thickness).
+    // BottomMediaView: 85 px artwork, CarPlay mark, title and artist, 6 px progress line on top.
     private void drawMedia(Canvas c, int start) {
         float art = start + HEIGHT;
         paint.setShader(new android.graphics.LinearGradient(start, 0, art, HEIGHT, 0xff6a3d9a, 0xffe0785a, android.graphics.Shader.TileMode.CLAMP));
@@ -147,9 +147,9 @@ public final class BarPreview extends View {
         c.restoreToCount(clip);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(light ? 0x663f484b : 0x66ffffff);
-        c.drawRect(art, 0, SCREEN, 4, paint);
+        c.drawRect(art, 0, SCREEN, 6, paint);
         paint.setColor(progressColor);
-        c.drawRect(art, 0, art + (SCREEN - art) * .6f, 4, paint);
+        c.drawRect(art, 0, art + (SCREEN - art) * .6f, 6, paint);
     }
 
     // VolumePanelHook.Panel.onDraw with the style patch (Pleos colors and corner radius).

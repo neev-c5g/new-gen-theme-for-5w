@@ -191,11 +191,11 @@ public final class StylePatch {
             }
         }
         if(progressSite(cls,m)){
-            // 7. Playback line on the bar's media area: 3 px -> 4 px, the stock ccNC thickness (owner's manual picture, 2026-12-18).
+            // 7. Playback line on the bar's media area: 3 px -> 6 px (4 px, the stock ccNC thickness, read as too thin on the car).
             for(int i=0;i<impl.getInstructions().size();i++){
                 Instruction x=impl.getInstructions().get(i);
                 if(x.getOpcode()==Opcode.CONST_HIGH16&&((Instruction21ih)x).getNarrowLiteral()==0x40400000){
-                    impl.replaceInstruction(i,new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21ih(Opcode.CONST_HIGH16,((Instruction21ih)x).getRegisterA(),0x40800000));
+                    impl.replaceInstruction(i,new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21ih(Opcode.CONST_HIGH16,((Instruction21ih)x).getRegisterA(),0x40C00000));
                     progressHits++;
                 }
             }
